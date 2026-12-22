@@ -11,30 +11,41 @@
     <properties>
         <!-- 为了稳妥且支持最新特性，我们将编译目标设定为 JDK 21+。
              如果你本地装了 JDK 25，也可以直接无缝编译运行 -->
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <vertx.version>4.5.7</vertx.version>
-    </properties>
-
+        <vertx.version>5.2.5</vertx.version>
+    
+        <maven.compiler.release>25</maven.compiler.release>
+        <dsl-json.version>1.10.0</dsl-json.version></properties>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>io.netty</groupId>
+				<artifactId>netty-bom</artifactId>
+				<version>4.2.22.Final</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
     <dependencies>
         <!-- Eclipse Vert.x：响应式巅峰，替代 Spring WebMVC，内存极低 -->
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>vertx-core</artifactId>
-            <version>${vertx.version}</version>
+            <version>5.2.5</version>
         </dependency>
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>vertx-web</artifactId>
-            <version>${vertx.version}</version>
+            <version>5.2.5</version>
         </dependency>
         
         <!-- 开启 Netty 原生 Epoll 提升 Linux 下网络 IO 性能 -->
         <dependency>
             <groupId>io.netty</groupId>
             <artifactId>netty-transport-native-epoll</artifactId>
-            <version>4.1.109.Final</version>
             <classifier>linux-x86_64</classifier>
         </dependency>
 
@@ -42,14 +53,14 @@
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>vertx-mysql-client</artifactId>
-            <version>${vertx.version}</version>
+            <version>5.2.5</version>
         </dependency>
 
         <!-- Vert.x Circuit Breaker: 熔断器，防止慢 SQL 拖垮整个系统 -->
         <dependency>
             <groupId>io.vertx</groupId>
             <artifactId>vertx-circuit-breaker</artifactId>
-            <version>${vertx.version}</version>
+            <version>5.2.5</version>
         </dependency>
 
         <!-- DSL-JSON：Java 宇宙最快 JSON 解析库 -->
@@ -70,7 +81,7 @@
         <dependency>
             <groupId>io.aeron</groupId>
             <artifactId>aeron-all</artifactId>
-            <version>1.44.1</version>
+            <version>1.54.4</version>
         </dependency>
 
     </dependencies>
@@ -81,7 +92,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
+                <version>3.16.0</version>
                 <configuration>
                     <compilerArgs>
                         <!-- 使用 JDK 的增强功能 -->
@@ -101,7 +112,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.5.2</version>
+                <version>3.6.2</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -118,6 +129,26 @@
                     </execution>
                 </executions>
             </plugin>
-        </plugins>
+        			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<version>3.7.0</version>
+				<executions>
+					<execution>
+						<id>check-dependency-convergence</id>
+						<phase>validate</phase>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<dependencyConvergence />
+								<requireUpperBoundDeps />
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
     </build>
 </project>

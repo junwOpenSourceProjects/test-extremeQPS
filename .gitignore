@@ -40,3 +40,5 @@ backend/target/
 frontend/.nuxt/
 frontend/dist/
 frontend/node_modules/
+*.pid
+dependency-reduced-pom.xml

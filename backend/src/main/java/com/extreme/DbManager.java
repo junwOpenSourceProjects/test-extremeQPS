@@ -2,14 +2,14 @@ package com.extreme;
 
 import io.vertx.core.Vertx;
 import io.vertx.mysqlclient.MySQLConnectOptions;
-import io.vertx.mysqlclient.MySQLPool;
+import io.vertx.sqlclient.Pool;
 import io.vertx.sqlclient.PoolOptions;
 import io.vertx.circuitbreaker.CircuitBreaker;
 import io.vertx.circuitbreaker.CircuitBreakerOptions;
 
 public class DbManager {
     
-    private static MySQLPool pool;
+    private static Pool pool;
     private static CircuitBreaker breaker;
 
     public static void init(Vertx vertx) {
@@ -28,7 +28,7 @@ public class DbManager {
             .setMaxWaitQueueSize(100) // 超过 100 个请求排队直接快速失败，防雪崩
             .setShared(true);
 
-        pool = MySQLPool.pool(vertx, connectOptions, poolOptions);
+        pool = Pool.pool(vertx, connectOptions, poolOptions);
 
         // 初始化数据库熔断器：3秒超时，失败5次开启熔断，半开状态下隔10秒重试
         breaker = CircuitBreaker.create("mysql-circuit-breaker", vertx,
@@ -46,7 +46,7 @@ public class DbManager {
         System.out.println("✅ Reactive MySQL 连接池及熔断器初始化完成");
     }
 
-    public static MySQLPool getPool() {
+    public static Pool getPool() {
         return pool;
     }
 

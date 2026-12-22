@@ -52,9 +52,10 @@ public class App {
             .setTcpQuickAck(true);  // Linux 特有的 Quick ACK
 
         HttpServer server = vertx.createHttpServer(serverOptions);
+        int httpPort = Integer.getInteger("server.port", Integer.parseInt(System.getenv().getOrDefault("PORT", "8080")));
 
         server.requestHandler(router)
-              .listen(8080, http -> {
+              .listen(httpPort, "127.0.0.1").onComplete(http -> {
                   if (http.succeeded()) {
                       System.out.println("✅ HTTP Server 监听在 8080 端口");
                   } else {

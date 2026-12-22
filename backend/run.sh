@@ -15,7 +15,7 @@ GC_OPTS="-XX:+UseSerialGC"
 MEM_OPTS="-Xms512m -Xmx512m -XX:MaxMetaspaceSize=128m -XX:ReservedCodeCacheSize=128m"
 
 # 禁用偏向锁 (JDK 15后已废弃，但在旧版本提升高并发性能)，开启大页内存支持等
-PERF_OPTS="-Djava.net.preferIPv4Stack=true -Dvertx.disableMetrics=true -Dvertx.disableTCCL=true"
+PERF_OPTS="-Djava.net.preferIPv4Stack=true -Dvertx.disableMetrics=true -Dvertx.disableTCCL=true --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED"
 
 # 使用 JDK 21+ 虚拟线程 (Loom)
 # 在 Vert.x 的事件循环中使用虚拟线程可以无缝实现同步写法的异步非阻塞执行

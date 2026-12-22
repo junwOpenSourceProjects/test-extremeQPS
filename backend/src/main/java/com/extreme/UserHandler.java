@@ -19,7 +19,7 @@ public class UserHandler {
 
     public static void getUsers(RoutingContext ctx) {
         DbManager.getPool().query("SELECT id, name FROM users LIMIT 100")
-            .execute(ar -> {
+            .execute().onComplete(ar -> {
                 if (ar.succeeded()) {
                     List<UserDTO> users = new ArrayList<>();
                     ar.result().forEach(row -> {
@@ -82,7 +82,7 @@ public class UserHandler {
         // 熔断器包裹的数据库查询，超过 3 秒强制熔断降级
         DbManager.getBreaker().<io.vertx.sqlclient.RowSet<io.vertx.sqlclient.Row>>execute(promise -> {
             DbManager.getPool().query("SELECT * FROM xhs_note WHERE id LIKE '%9000000000000001%' LIMIT 1")
-                .execute(ar -> {
+                .execute().onComplete(ar -> {
                     if (ar.succeeded()) {
                         promise.complete(ar.result());
                     } else {
