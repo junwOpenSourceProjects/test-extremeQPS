@@ -99,10 +99,31 @@ Transfer/sec:     10.54MB
 - **平均延迟**: 14.39ms
 - **底线结论**: 这是给公司承载业务系统的**真实单机底线**！在一个单节点的 Apple Silicon Mac（或类似的 2vCPU 服务器）上，**单机单实例能够硬扛 3.6 万的真实数据库读写并发**！在传统 Spring Boot + Tomcat + 阻塞 JDBC 的架构下，单机通常在 2000~4000 QPS 就会因为线程池耗尽或 CPU 上下文切换而崩溃。而我们的纯响应式（Reactive MySQL Client）架构，让单机吞吐量实现了十倍以上的跨越！
 
-## 如何运行
+## 如何运行 / 复现
 
-1. 执行系统调优：`sudo bash infra/os_tuning.sh`
-2. 启动基础环境：`cd infra && docker-compose up -d`
-3. 编译 Java 后端：`cd backend && mvn clean package`
-4. 启动极限后端：`cd backend && bash run.sh`
-5. 压测：`cd test && bash load_test.sh`
+环境要求：JDK 25、Maven、Docker（MySQL 9 / QuestDB 等基础组件见 `infra/docker-compose.yml`）、`wrk` 压测工具；实测环境为 Apple Silicon macOS 单机（2vCPU 级）。
+
+```bash
+# 1. 系统调优（文件句柄、内核参数）
+sudo bash infra/os_tuning.sh
+# 2. 启动基础环境（Docker）
+cd infra && docker-compose up -d
+# 3. 编译并启动后端（默认 8080）
+cd ../backend && mvn clean package && bash run.sh
+# 4. 压测（另一个终端）
+#    基线（纯文本 /api/ping）—— 结果见 test/test_result.txt
+wrk -t8 -c500 -d180s http://127.0.0.1:8080/api/ping
+#    分档压测 /api/level1~3 —— 依次写 test/level1.txt ~ level3.txt
+cd ../test && bash run_all.sh
+```
+
+### 实测结果（与 `test/*.txt` 原文一致）
+
+| 压测文件 | 接口 | 并发参数 | 吞吐 | 平均延迟 |
+| --- | --- | --- | --- | --- |
+| `test/test_result.txt` | `/api/ping`（纯文本） | `wrk -t8 -c500 -d180s` | 47,377,043 req / 3min，**263,068 QPS** | 1.96 ms |
+| `test/level1.txt` | `/api/level1`（DSL-JSON 序列化） | 同上 | 35,936,285 req / 3min，**199,583 QPS** | 2.82 ms |
+| `test/level2.txt` | `/api/level2`（+MD5/JWT 模拟） | 同上 | 32,311,010 req / 3min，**179,445 QPS** | 2.98 ms |
+| `test/level3.txt` | `/api/level3`（+MySQL 查询） | 同上 | 6,549,596 req / 3min，**36,365 QPS** | 14.39 ms |
+
+> 口径说明：单机实测为 26 万（纯 API）/ 20 万（JSON）/ 18 万（+MD5）/ 3.6 万（+DB）；「百万级 QPS」是再加 Nginx 静态拦截与多机负载均衡后的推算目标，不是单机实测值。
